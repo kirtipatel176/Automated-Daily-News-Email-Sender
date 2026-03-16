@@ -1,0 +1,180 @@
+{
+  "name": "Automated Daily News Email Sender",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "996f87c6-e521-4c34-a842-9c86dabd37e3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/top-headlines",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "country",
+              "value": "us"
+            },
+            {
+              "name": "category",
+              "value": "technology"
+            },
+            {
+              "name": "apiKey",
+              "value": "083d0e5c18594e0a9ad28a5b6a7147fc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9c66c6de-58f9-46a0-9ac1-45a804adf591",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "171424aa-ab23-4df9-a39a-42765bc95ff7",
+              "name": "title",
+              "value": "={{ $json.articles[0].title }}",
+              "type": "string"
+            },
+            {
+              "id": "c54b657c-c989-42dc-87ea-cadd28b0eea2",
+              "name": "url",
+              "value": "={{ $json.articles[0].url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "24010a66-3e88-4821-a676-8980d8a33d29",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "let articles = items.map(item => item.json);\n\nlet emailText = \"Top Tech News Today:\\n\\n\";\n\narticles.slice(0,5).forEach((article, index) => {\n  emailText += `${index+1}. ${article.title}\\n${article.url}\\n\\n`;\n});\n\nreturn [\n  {\n    json: {\n      message: emailText\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "3b400592-dcd1-45a5-b5f8-b79c481f01ca",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "kirti.vedanco@gmail.com",
+        "subject": "Top News Update",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "81eb4ea9-1a7a-48d1-a9f8-168b299877a4",
+      "name": "Send a message",
+      "webhookId": "c8052c36-c146-4623-a146-1c3d25699120",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "alj4ZWgL2WUY3t2g",
+          "name": "Gmail account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0a0b1a68-6fa3-479c-84de-c9dab5ffbc5d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f6d2f3898bb3081f42ff540d426bd55bff7b8691bc48bd4fbe21a3867635201"
+  },
+  "id": "J5RpyX33m7Ea7HKV",
+  "tags": []
+}
